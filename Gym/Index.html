@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Gym - Mi Rutina</title>
+    <!-- Configuración PWA para iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Spartan Routine">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            background-color: #0d0f12;
+            color: #e2e8f0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="pb-12">
+
+    <!-- Encabezado Fijo -->
+    <header class="sticky top-0 z-50 bg-[#11141a]/90 backdrop-blur-md border-b border-zinc-800 px-4 pt-8 pb-4">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold text-emerald-400 flex items-center gap-2">
+                    <i data-lucide="shield" class="w-6 h-6 text-emerald-500 fill-emerald-500/10"></i> 
+                    ... GYM JUCATOSI ...
+                </h1>
+                <p class="text-xs text-zinc-400 mt-0.5">Carlos Sibaja · 38 años</p>
+            </div>
+            <span class="bg-emerald-500/10 text-emerald-400 text-[11px] font-semibold px-2.5 py-1 rounded-full border border-emerald-500/20">
+                Volumen / Tonificación
+            </span>
+        </div>
+
+        <!-- Tarjeta de Advertencia Médica / Notas -->
+        <div class="mt-3 bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 flex gap-2.5 items-start">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+            <div class="text-[11px] text-zinc-300 leading-relaxed">
+                <span class="font-semibold text-amber-400">Atención:</span> Dolor leve en la espalda (muscular). Calentar min. 10 min al inicio y estirar 20s por grupo muscular al finalizar.
+            </div>
+        </div>
+
+        <!-- Selector de Días Horizontal -->
+        <div class="flex gap-2 mt-4 overflow-x-auto custom-scroll py-1" id="day-tabs">
+            <!-- JS dynamic -->
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="px-4 py-4 max-w-md mx-auto">
+        <div class="mb-4 flex items-center justify-between">
+            <div class="flex items-center gap-2 text-zinc-400">
+                <i data-lucide="dumbbell" class="w-4 h-4"></i>
+                <span class="text-xs uppercase tracking-wider font-bold" id="target-muscle-label">Enfoque del día</span>
+            </div>
+            <span class="text-xs text-zinc-500" id="exercise-count">0 ejercicios</span>
+        </div>
+
+        <!-- Lista de Ejercicios -->
+        <div class="space-y-3" id="exercise-list">
+            <!-- JS dynamic -->
+        </div>
+    </main>
+
+    <script>
+        // Estructura de datos corregida con imágenes específicas para cada tipo de ejercicio
+        const defaultRoutine = {
+            "Jueves": {
+                muscle: "Pecho, Tríceps, Hombro",
+                exercises: [
+                    { id: "j1", name: "Press en banca inclinada", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=200&q=80" },
+                    { id: "j2", name: "Press en banca declinada", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=200&q=80" },
+                    { id: "j3", name: "Ped fly o cristos", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=200&q=80" },
+                    { id: "j4", name: "Jalón con cuerda vs copa", series: 4, reps: "10", img: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=200&q=80" },
+                    { id: "j5", name: "Rompe cráneos", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1603287634276-ae600418e7a1?w=200&q=80" },
+                    { id: "j6", name: "Jalón con barra", series: 4, reps: "10", img: "https://images.unsplash.com/photo-1546483875-5f01450a876a?w=200&q=80" },
+                    { id: "j7", name: "Laterales vs frontales", series: 4, reps: "10", img: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=200&q=80" },
+                    { id: "j8", name: "Press militar vs remo al mentón", series: 4, reps: "10", img: "https://images.unsplash.com/photo-1598971639058-fab3c3109a00?w=200&q=80" }
+                ]
+            },
+            "Viernes": {
+                muscle: "Cuádriceps, Gemelos",
+                exercises: [
+                    { id: "v1", name: "Máquina extensión", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=200&q=80" },
+                    { id: "v2", name: "Desplante estático unilateral", series: 4, reps: "10", img: "https://images.unsplash.com/photo-1434608519344-49d77a699e1d?w=200&q=80" },
+                    { id: "v3", name: "Prensa", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=200&q=80" },
+                    { id: "v4", name: "Máquina Hack", series: 4, reps: "10", img: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=200&q=80" },
+                    { id: "v5", name: "Costurera", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1605296867424-35fc25c9212a?w=200&q=80" },
+                    { id: "v6", name: "Gemelos de pie con peso", series: 4, reps: "15", img: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=200&q=80" },
+                    { id: "v7", name: "Sentadilla isométrica", series: 4, reps: "1 min", img: "https://images.unsplash.com/photo-1434596994283-7a4c7e63b15e?w=200&q=80" }
+                ]
+            },
+            "Sábado": {
+                muscle: "Espalda, Bíceps, Abdomen",
+                exercises: [
+                    { id: "s1", name: "Jalón al pecho con barra larga", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1605296867304-46d5465a25f1?w=200&q=80" },
+                    { id: "s2", name: "Remo con triangulo", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1593164842264-854604db2260?w=200&q=80" },
+                    { id: "s3", name: "Remo T o con barra", series: 4, reps: "10", img: "https://images.unsplash.com/photo-1605296867424-35fc25c9212a?w=200&q=80" },
+                    { id: "s4", name: "Curl con mancuernas", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=200&q=80" },
+                    { id: "s5", name: "Curl martillos", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1603287634276-ae600418e7a1?w=200&q=80" },
+                    { id: "s6", name: "Curl predicador", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1590487988256-9ed24133863e?w=200&q=80" },
+                    { id: "s7", name: "Crunch en polea para abdomen", series: 4, reps: "15", img: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=200&q=80" },
+                    { id: "s8", name: "Levantamiento de pies a 75°", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=200&q=80" }
+                ]
+            },
+            "Domingo": {
+                muscle: "Glúteo, Femoral",
+                exercises: [
+                    { id: "d1", name: "Búlgaras", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=200&q=80" },
+                    { id: "d2", name: "Sentadilla sumo", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1434608519344-49d77a699e1d?w=200&q=80" },
+                    { id: "d3", name: "Hip thrust", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1605296867424-35fc25c9212a?w=200&q=80" },
+                    { id: "d4", name: "Femoral tumbado", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=200&q=80" },
+                    { id: "d5", name: "Femoral hincado", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=200&q=80" },
+                    { id: "d6", name: "Peso muerto con mancuernas", series: 4, reps: "12", img: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=200&q=80" },
+                    { id: "d7", name: "Buenos días", series: 3, reps: "10", img: "https://images.unsplash.com/photo-1605296867424-35fc25c9212a?w=200&q=80" }
+                ]
+            }
+        };
+
+        if (!localStorage.getItem('spartan_routine_v2')) {
+            localStorage.setItem('spartan_routine_v2', JSON.stringify(defaultRoutine));
+        }
+        let routineData = JSON.parse(localStorage.getItem('spartan_routine_v2'));
+        let currentDay = "Jueves";
+
+        function renderTabs() {
+            const tabsContainer = document.getElementById('day-tabs');
+            tabsContainer.innerHTML = '';
+            Object.keys(routineData).forEach(day => {
+                const isActive = day === currentDay;
+                const btn = document.createElement('button');
+                btn.className = `px-5 py-2.5 rounded-xl font-medium text-sm transition-all whitespace-nowrap shrink-0 border ${
+                    isActive 
+                    ? 'bg-emerald-500 text-zinc-950 font-bold border-emerald-400 shadow-lg shadow-emerald-500/20 scale-[1.02]' 
+                    : 'bg-[#161a22] text-zinc-400 border-zinc-800 hover:text-zinc-200'
+                }`;
+                btn.innerText = day;
+                btn.onclick = () => { currentDay = day; updateUI(); };
+                tabsContainer.appendChild(btn);
+            });
+        }
+
+        function updateValue(exId, key, value) {
+            const dayObj = routineData[currentDay];
+            const exercise = dayObj.exercises.find(e => e.id === exId);
+            if (exercise) {
+                exercise[key] = value;
+                localStorage.setItem('spartan_routine_v2', JSON.stringify(routineData));
+                document.getElementById(`count-${exId}`).innerText = `${exercise.series} x ${exercise.reps}`;
+            }
+        }
+
+        function updateUI() {
+            renderTabs();
+            const dayData = routineData[currentDay];
+            document.getElementById('target-muscle-label').innerText = dayData.muscle;
+            document.getElementById('exercise-count').innerText = `${dayData.exercises.length} ejercicios`;
+
+            const listContainer = document.getElementById('exercise-list');
+            listContainer.innerHTML = '';
+
+            dayData.exercises.forEach(ex => {
+                const card = document.createElement('div');
+                card.className = "bg-[#11141a] border border-zinc-800 rounded-2xl p-4 flex gap-4 items-center transition-all";
+                
+                // Enlace dinámico de búsqueda en YouTube para la técnica del ejercicio
+                const youtubeUrl = `https://www.youtube.com/results?search_query=como+hacer+${encodeURIComponent(ex.name)}`;
+
+                card.innerHTML = `
+                    <!-- Imagen miniatura corregida y específica -->
+                    <div class="w-16 h-16 rounded-xl overflow-hidden bg-zinc-800 shrink-0 border border-zinc-700/50 relative group">
+                        <img src="${ex.img}" alt="${ex.name}" class="w-full h-full object-cover opacity-85">
+                    </div>
+
+                    <!-- Información -->
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-sm font-semibold text-zinc-100 truncate flex-1">${ex.name}</h3>
+                            
+                            <!-- NUEVO: Botón de Video Guía -->
+                            <a href="${youtubeUrl}" target="_blank" rel="noopener" 
+                               class="text-zinc-400 hover:text-red-400 transition-colors p-1 bg-zinc-800/40 hover:bg-red-500/10 rounded-lg" 
+                               title="Ver cómo hacer el ejercicio">
+                                <i data-lucide="video" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                        
+                        <div class="flex items-center gap-1.5 text-xs text-emerald-400 font-mono mt-0.5" id="count-${ex.id}">
+                            ${ex.series} x ${ex.reps}
+                        </div>
+
+                        <!-- Edición Inline -->
+                        <div class="flex gap-2 mt-2 items-center">
+                            <div class="flex items-center bg-[#171c24] rounded-lg border border-zinc-800 px-2 py-1">
+                                <span class="text-[10px] uppercase text-zinc-500 font-bold mr-1">Ser</span>
+                                <input type="number" value="${ex.series}" min="1" max="10" 
+                                    class="bg-transparent text-xs font-bold text-center w-6 text-zinc-200 focus:outline-none"
+                                    onchange="updateValue('${ex.id}', 'series', this.value)">
+                            </div>
+                            <div class="flex items-center bg-[#171c24] rounded-lg border border-zinc-800 px-2 py-1">
+                                <span class="text-[10px] uppercase text-zinc-500 font-bold mr-1">Rep</span>
+                                <input type="text" value="${ex.reps}" 
+                                    class="bg-transparent text-xs font-bold text-center w-12 text-zinc-200 focus:outline-none"
+                                    onchange="updateValue('${ex.id}', 'reps', this.value)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botón Completado -->
+                    <button onclick="this.classList.toggle('text-emerald-400'); this.classList.toggle('text-zinc-600')" 
+                        class="text-zinc-600 p-2 hover:text-emerald-400 transition-colors shrink-0">
+                        <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                    </button>
+                `;
+                listContainer.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
